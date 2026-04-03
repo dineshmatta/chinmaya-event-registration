@@ -6,11 +6,9 @@ const STRIPE_FIXED_FEE = 0.3;
 
 export function generateRegistrationId(): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
-  for (let i = 0; i < 7; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
+  const array = new Uint8Array(7);
+  crypto.getRandomValues(array);
+  return Array.from(array, (byte) => chars[byte % chars.length]).join("");
 }
 
 export function calculateTotals(
@@ -40,7 +38,12 @@ export function loadRegistration(): RegistrationState | null {
   if (typeof window !== "undefined") {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored) as RegistrationState;
+      try {
+        return JSON.parse(stored) as RegistrationState;
+      } catch {
+        sessionStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
     }
   }
   return null;

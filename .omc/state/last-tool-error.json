@@ -1,7 +1,7 @@
 {
   "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"pnpm build 2>&1\",\"timeout\":120000,\"description\":\"Rebuild project after config fix\"}",
-  "error": "Exit code 1\n\n> cmt-event-registration@0.1.0 build /Users/dineshmatta/projects/chinmaya-event-registration\n> next build\n\n  ▲ Next.js 14.2.35\n  - Environments: .env.local\n\n   Creating an optimized production build ...\n ✓ Compiled successfully\n   Linting and checking validity of types ...\n   Collecting page data ...\n   Generating static pages (0/8) ...\n ⨯ useSearchParams() should be wrapped in a suspense boundary at page \"/cancel\". Read more: https://nextjs.org/docs/messages/missing-suspense-with-c...",
-  "timestamp": "2026-04-03T20:50:01.164Z",
-  "retry_count": 2
+  "tool_input_preview": "{\"command\":\"ls /Users/dineshmatta/projects/chinmaya-event-registration/yarn.lock /Users/dineshmatta/projects/chinmaya-event-registration/pnpm-lock.yaml /Users/dineshmatta/projects/chinmaya-event-regis...",
+  "error": "Exit code 1\nls: /Users/dineshmatta/projects/chinmaya-event-registration/package-lock.json: No such file or directory\nls: /Users/dineshmatta/projects/chinmaya-event-registration/yarn.lock: No such file or directory\n/Users/dineshmatta/projects/chinmaya-event-registration/pnpm-lock.yaml",
+  "timestamp": "2026-04-03T22:12:18.876Z",
+  "retry_count": 1
 }
