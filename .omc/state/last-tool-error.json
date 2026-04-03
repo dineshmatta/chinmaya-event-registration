@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"ls /Users/dineshmatta/projects/chinmaya-event-registration/yarn.lock /Users/dineshmatta/projects/chinmaya-event-registration/pnpm-lock.yaml /Users/dineshmatta/projects/chinmaya-event-regis...",
-  "error": "Exit code 1\nls: /Users/dineshmatta/projects/chinmaya-event-registration/package-lock.json: No such file or directory\nls: /Users/dineshmatta/projects/chinmaya-event-registration/yarn.lock: No such file or directory\n/Users/dineshmatta/projects/chinmaya-event-registration/pnpm-lock.yaml",
-  "timestamp": "2026-04-03T22:12:18.876Z",
-  "retry_count": 1
-}
