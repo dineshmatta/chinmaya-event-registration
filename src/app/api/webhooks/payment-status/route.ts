@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
+  // Verify API key
+  const apiKey = req.headers.get("x-api-key");
+  if (!apiKey || apiKey !== process.env.WEBHOOK_API_KEY) {
+    return NextResponse.json(
+      { error: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
   try {
     const body = await req.json();
 

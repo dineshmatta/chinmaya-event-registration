@@ -172,7 +172,10 @@ Receives payment status updates from the backend (e.g., when an e-Transfer is co
 ```
 POST /api/webhooks/payment-status
 Content-Type: application/json
+x-api-key: <WEBHOOK_API_KEY>
 ```
+
+**Authentication:** Requires a valid `x-api-key` header matching the `WEBHOOK_API_KEY` environment variable. Requests without a valid key receive `401 Unauthorized`.
 
 **Request:**
 ```json
@@ -200,6 +203,13 @@ Content-Type: application/json
 
 **Error Responses:**
 
+`401` — Missing or invalid API key:
+```json
+{
+  "error": "Unauthorized"
+}
+```
+
 `400` — Missing required fields:
 ```json
 {
@@ -215,14 +225,15 @@ Content-Type: application/json
 ```
 
 **Behavior:**
+- Validates `x-api-key` header against `WEBHOOK_API_KEY` env var
 - Forwards the status update to the Google Sheet endpoint (fire-and-forget)
 - Returns success even if the Google Sheet update fails
-- No authentication required (add API key validation if needed)
 
 **Example curl:**
 ```bash
 curl -X POST https://your-domain.vercel.app/api/webhooks/payment-status \
   -H "Content-Type: application/json" \
+  -H "x-api-key: your_webhook_api_key" \
   -d '{"registrationId":"ABC1234","paymentStatus":"completed","payment_source":"etransfer"}'
 ```
 
@@ -354,3 +365,4 @@ Set these in Vercel project settings (Settings > Environment Variables):
 | `NEXT_PUBLIC_PRICE_PER_PERSON` | Plain text |
 | `STRIPE_CHECKOUT_URL` | Sensitive |
 | `STRIPE_API_KEY` | Sensitive |
+| `WEBHOOK_API_KEY` | Sensitive |

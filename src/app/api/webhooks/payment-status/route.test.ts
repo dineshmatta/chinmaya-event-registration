@@ -2,10 +2,21 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { POST } from "./route";
 import { NextRequest } from "next/server";
 
-function makeRequest(body: unknown): NextRequest {
+const VALID_API_KEY = "test-webhook-key-123";
+
+function makeRequest(
+  body: unknown,
+  apiKey?: string | null
+): NextRequest {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (apiKey !== null) {
+    headers["x-api-key"] = apiKey ?? VALID_API_KEY;
+  }
   return new NextRequest("http://localhost/api/webhooks/payment-status", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -13,11 +24,40 @@ function makeRequest(body: unknown): NextRequest {
 describe("POST /api/webhooks/payment-status", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    // Mock fetch globally to prevent actual Google Sheet calls
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("ok")));
+    process.env.WEBHOOK_API_KEY = VALID_API_KEY;
   });
 
-  it("returns success for valid payload with registrationId and paymentStatus", async () => {
+  // --- Authentication tests ---
+
+  it("returns 401 when x-api-key header is missing", async () => {
+    const res = await POST(makeRequest({ registrationId: "ABC1234", paymentStatus: "completed" }, null));
+    const data = await res.json();
+
+    expect(res.status).toBe(401);
+    expect(data.error).toBe("Unauthorized");
+  });
+
+  it("returns 401 when x-api-key is invalid", async () => {
+    const res = await POST(makeRequest({ registrationId: "ABC1234", paymentStatus: "completed" }, "wrong-key"));
+    const data = await res.json();
+
+    expect(res.status).toBe(401);
+    expect(data.error).toBe("Unauthorized");
+  });
+
+  it("returns 401 when WEBHOOK_API_KEY env var is not set", async () => {
+    delete process.env.WEBHOOK_API_KEY;
+    const res = await POST(makeRequest({ registrationId: "ABC1234", paymentStatus: "completed" }));
+    const data = await res.json();
+
+    expect(res.status).toBe(401);
+    expect(data.error).toBe("Unauthorized");
+  });
+
+  // --- Valid request tests ---
+
+  it("returns success for valid payload with correct API key", async () => {
     const res = await POST(
       makeRequest({
         registrationId: "ABC1234",
@@ -32,11 +72,11 @@ describe("POST /api/webhooks/payment-status", () => {
     expect(data.paymentStatus).toBe("completed");
   });
 
+  // --- Validation tests ---
+
   it("returns 400 when registrationId is missing", async () => {
     const res = await POST(
-      makeRequest({
-        paymentStatus: "completed",
-      })
+      makeRequest({ paymentStatus: "completed" })
     );
     const data = await res.json();
 
@@ -46,9 +86,7 @@ describe("POST /api/webhooks/payment-status", () => {
 
   it("returns 400 when paymentStatus is missing", async () => {
     const res = await POST(
-      makeRequest({
-        registrationId: "ABC1234",
-      })
+      makeRequest({ registrationId: "ABC1234" })
     );
     const data = await res.json();
 
@@ -69,7 +107,10 @@ describe("POST /api/webhooks/payment-status", () => {
       "http://localhost/api/webhooks/payment-status",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": VALID_API_KEY,
+        },
         body: "not-json",
       }
     );
@@ -79,6 +120,8 @@ describe("POST /api/webhooks/payment-status", () => {
     expect(res.status).toBe(400);
     expect(data.error).toBe("Invalid request body");
   });
+
+  // --- Google Sheet forwarding tests ---
 
   it("forwards payment status to Google Sheet when URL is configured", async () => {
     process.env.NEXT_PUBLIC_GOOGLE_SHEET_URL = "https://script.google.com/test";
@@ -150,7 +193,6 @@ describe("POST /api/webhooks/payment-status", () => {
     );
 
     expect(res.status).toBe(200);
-    // fetch should not have been called (no Google Sheet URL)
     expect(fetch).not.toHaveBeenCalled();
   });
 
