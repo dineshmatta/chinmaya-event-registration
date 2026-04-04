@@ -12,12 +12,16 @@ export async function submitRegistration(data: RegistrationState): Promise<void>
     contribution: data.subtotal,
   };
 
-  await fetch(process.env.NEXT_PUBLIC_GOOGLE_SHEET_URL!, {
+  // Use server-side proxy to avoid CORS issues with Google Apps Script
+  const response = await fetch("/api/register", {
     method: "POST",
-    mode: "no-cors",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
+
+  if (!response.ok) {
+    throw new Error("Failed to submit registration");
+  }
 }
 
 export async function createCheckoutSession(
