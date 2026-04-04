@@ -46,9 +46,10 @@ NEXT_PUBLIC_PRICE_PER_PERSON=5
 # Server-side only (NEVER prefix with NEXT_PUBLIC_)
 STRIPE_CHECKOUT_URL=https://stripe-checkout-api-XXXXX.run.app/checkout-link
 STRIPE_API_KEY=your_stripe_api_key_here
+WEBHOOK_API_KEY=your_webhook_api_key_here
 ```
 
-> **Important:** `STRIPE_API_KEY` and `STRIPE_CHECKOUT_URL` are server-side only. They are accessed through the `/api/create-checkout` proxy route and never exposed to the browser.
+> **Important:** `STRIPE_API_KEY`, `STRIPE_CHECKOUT_URL`, and `WEBHOOK_API_KEY` are server-side only. They are never exposed to the browser. Share the `WEBHOOK_API_KEY` with the backend team so they can authenticate webhook calls.
 
 ## Application Flow
 

@@ -129,6 +129,7 @@ src/
 Server-side only (never expose to client):
 - `STRIPE_CHECKOUT_URL` - Stripe Cloud Run endpoint
 - `STRIPE_API_KEY` - Stripe API key
+- `WEBHOOK_API_KEY` - API key for payment status webhook authentication
 
 Client-side (NEXT_PUBLIC_):
 - `NEXT_PUBLIC_GOOGLE_SHEET_URL` - Google Apps Script endpoint
