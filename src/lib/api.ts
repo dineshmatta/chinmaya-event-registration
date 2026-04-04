@@ -60,7 +60,7 @@ export async function createCheckoutSession(
   }
 
   const result = await response.json();
-  return result.url;
+  return result.checkoutUrl || result.url;
 }
 
 export async function lookupRegistration(
